@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinCoach AI — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-deep:   #0a1628;
+      --blue-mid:    #0d2347;
+      --blue-brand:  #1a56db;
+      --blue-light:  #3b82f6;
+      --blue-glow:   #60a5fa;
+      --green:       #10b981;
+      --green-glow:  rgba(16,185,129,0.5);
+      --glass-bg:    rgba(255,255,255,0.06);
+      --glass-border:rgba(255,255,255,0.12);
+      --text-primary:#f0f6ff;
+      --text-muted:  #8da8cc;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--blue-deep);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* ── Animated BG ── */
+    .bg-canvas {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse 80% 80% at 20% 10%, #0d2e6e 0%, transparent 60%),
+                  radial-gradient(ellipse 60% 60% at 80% 80%, #0b1f4a 0%, transparent 55%),
+                  linear-gradient(160deg, #071121 0%, #0a1628 100%);
+    }
+    .blob {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4;
+      animation: float linear infinite;
+    }
+    .blob-1 { width:420px;height:420px; background:#1a4fa0; top:-80px; left:-100px; animation-duration:18s; }
+    .blob-2 { width:300px;height:300px; background:#0e3270; bottom:10%; right:-60px; animation-duration:22s; animation-delay:-6s; }
+    .blob-3 { width:200px;height:200px; background:#0d4a80; top:40%; left:30%; animation-duration:15s; animation-delay:-3s; }
+    .blob-4 { width:150px;height:150px; background:#10b981; bottom:20%; left:10%; opacity:0.15; animation-duration:20s; animation-delay:-9s; }
+    @keyframes float {
+      0%,100% { transform: translateY(0) rotate(0deg) scale(1); }
+      33%  { transform: translateY(-30px) rotate(5deg) scale(1.05); }
+      66%  { transform: translateY(20px) rotate(-3deg) scale(0.97); }
+    }
+
+    /* ── Floating shapes (like the screenshot squiggles) ── */
+    .shapes { position: fixed; inset: 0; z-index: 0; pointer-events:none; }
+    .shape {
+      position: absolute; border-radius: 999px; opacity: 0.18;
+      background: linear-gradient(135deg, var(--blue-light), #93c5fd);
+      animation: shapeFloat linear infinite;
+    }
+    .s1{width:80px;height:25px;top:20%;left:8%;transform:rotate(-20deg);animation-duration:12s;}
+    .s2{width:50px;height:16px;top:25%;left:11%;transform:rotate(15deg);animation-duration:14s;animation-delay:-4s;}
+    .s3{width:100px;height:28px;top:60%;right:6%;transform:rotate(8deg);animation-duration:16s;animation-delay:-7s;}
+    .s4{width:65px;height:20px;top:68%;right:9%;transform:rotate(-12deg);animation-duration:11s;animation-delay:-2s;}
+    .s5{width:40px;height:40px;border-radius:50%;bottom:25%;left:6%;opacity:0.12;animation-duration:19s;}
+    .s6{width:90px;height:22px;top:38%;left:5%;transform:rotate(25deg);animation-duration:13s;animation-delay:-8s;}
+    .s7{width:60px;height:60px;border-radius:50%;top:15%;right:12%;opacity:0.1;animation-duration:17s;animation-delay:-5s;}
+    @keyframes shapeFloat {
+      0%,100%{transform:translateY(0) rotate(var(--r,0deg));}
+      50%{transform:translateY(-18px) rotate(calc(var(--r,0deg) + 8deg));}
+    }
+
+    /* ── Layout ── */
+    .page {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; min-height: 100vh; padding: 24px;
+    }
+
+    /* ── Card ── */
+    .card {
+      width: 100%; max-width: 400px;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 24px;
+      padding: 40px 36px 36px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.04) inset;
+      animation: cardIn 0.7s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    @keyframes cardIn {
+      from { opacity:0; transform: translateY(32px) scale(0.97); }
+      to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+
+    /* ── Logo ── */
+    .logo-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 10px; margin-bottom: 32px;
+    }
+    .logo-icon {
+      width: 60px; height: 60px; border-radius: 18px;
+      background: linear-gradient(135deg, #1a56db 0%, #10b981 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 800; color: #fff;
+      font-family: 'Syne', sans-serif;
+      box-shadow: 0 8px 32px rgba(26,86,219,0.45), 0 0 0 1px rgba(255,255,255,0.15) inset;
+      animation: logoGlow 3s ease-in-out infinite;
+    }
+    @keyframes logoGlow {
+      0%,100%{box-shadow:0 8px 32px rgba(26,86,219,0.45),0 0 0 1px rgba(255,255,255,0.15) inset;}
+      50%{box-shadow:0 8px 40px rgba(16,185,129,0.55),0 0 0 1px rgba(255,255,255,0.2) inset;}
+    }
+    .logo-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px; font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.3px;
+    }
+    .logo-name span { color: var(--green); }
+    .logo-tagline {
+      font-size: 12px; color: var(--text-muted); font-weight: 400; margin-top: -6px;
+    }
+
+    /* ── Form heading ── */
+    .form-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px; font-weight: 700;
+      color: var(--text-primary); margin-bottom: 24px;
+    }
+
+    /* ── Inputs ── */
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block; font-size: 12px; font-weight: 500;
+      color: var(--text-muted); margin-bottom: 7px; letter-spacing: 0.3px;
+    }
+    .field input {
+      width: 100%; padding: 11px 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.09);
+      border-radius: 12px; color: var(--text-primary);
+      font-size: 14px; font-family: 'DM Sans', sans-serif;
+      outline: none; transition: border 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .field input::placeholder { color: rgba(141,168,204,0.5); }
+    .field input:focus {
+      border-color: rgba(59,130,246,0.6);
+      background: rgba(255,255,255,0.09);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+
+    /* ── Forgot ── */
+    .forgot {
+      text-align: right; margin-top: -8px; margin-bottom: 20px;
+    }
+    .forgot a {
+      font-size: 12px; color: var(--text-muted); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .forgot a:hover { color: var(--blue-glow); }
+
+    /* ── Sign in button ── */
+    .btn-signin {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #1a56db, #2563eb);
+      border: none; border-radius: 14px;
+      color: #fff; font-size: 14px; font-weight: 600;
+      font-family: 'DM Sans', sans-serif; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(26,86,219,0.4);
+      transition: all 0.2s; letter-spacing: 0.2px;
+    }
+    .btn-signin:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(26,86,219,0.55);
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+    }
+    .btn-signin:active { transform: translateY(0); }
+
+    /* ── Divider ── */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 22px 0; color: var(--text-muted); font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    /* ── Social buttons ── */
+    .socials { display: flex; gap: 10px; }
+    .btn-social {
+      flex: 1; padding: 11px 0;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.09);
+      border-radius: 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; transition: all 0.2s;
+    }
+    .btn-social:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+    }
+
+    /* ── Footer link ── */
+    .signup-cta {
+      text-align: center; margin-top: 24px;
+      font-size: 13px; color: var(--text-muted);
+    }
+    .signup-cta a {
+      color: var(--green); font-weight: 600; text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .signup-cta a:hover { opacity: 0.8; }
+
+    /* ── Toast / error ── */
+    .toast {
+      display: none; margin-top: 14px; padding: 10px 14px;
+      background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3);
+      border-radius: 10px; color: #fca5a5; font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-canvas">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+  <div class="shapes">
+    <div class="shape s1"></div>
+    <div class="shape s2"></div>
+    <div class="shape s3"></div>
+    <div class="shape s4"></div>
+    <div class="shape s5"></div>
+    <div class="shape s6"></div>
+    <div class="shape s7"></div>
+  </div>
+
+  <div class="page">
+    <div class="card">
+      <div class="logo-wrap">
+        <div class="logo-icon">₹</div>
+        <div class="logo-name">Fin<span>Coach</span> AI</div>
+        <div class="logo-tagline">Smart Money Management · Powered by AI</div>
+      </div>
+
+      <div class="form-title">Login</div>
+
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="username@gmail.com" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••" />
+      </div>
+
+      <div class="forgot"><a href="#">Forgot Password?</a></div>
+
+      <button class="btn-signin" onclick="handleLogin()">Sign in</button>
+      <div class="toast" id="toast"></div>
+
+      <div class="divider">or continue with</div>
+
+      <div class="socials">
+        <button class="btn-social" title="Google">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        </button>
+        <button class="btn-social" title="GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--text-primary)"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        </button>
+        <button class="btn-social" title="Facebook">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </button>
+      </div>
+
+      <div class="signup-cta">
+        Don't have an account yet? <a href="#">Register for free</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function handleLogin() {
+      const email = document.getElementById('email').value.trim();
+      const pass  = document.getElementById('password').value.trim();
+      const toast = document.getElementById('toast');
+      toast.style.display = 'none';
+      if (!email || !pass) {
+        toast.textContent = 'Please enter your email and password.';
+        toast.style.display = 'block';
+        return;
+      }
+      // In real use: POST /api/auth/login
+      // For demo, redirect to dashboard
+      window.location.href = '../pages/Dashboard.html';
+    }
+    document.addEventListener('keydown', e => { if(e.key === 'Enter') handleLogin(); });
+  </script>
+</body>
+</html>

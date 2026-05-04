@@ -1,0 +1,620 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #fff; }
+  .app { display: flex; height: 100vh; min-height: 700px; background: #f8fafc; font-size: 14px; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 220px; min-width: 220px; background: #fff;
+    border-right: 1px solid #e8edf2;
+    display: flex; flex-direction: column;
+    padding: 0; overflow: hidden;
+  }
+  .logo-area {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid #f0f4f8;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #16a34a 0%, #059669 100%);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 16px; font-weight: 700;
+    box-shadow: 0 2px 8px rgba(22,163,74,0.25);
+  }
+  .logo-text { font-size: 13px; font-weight: 700; color: #1a2332; line-height: 1.2; }
+  .logo-sub { font-size: 10px; color: #64748b; font-weight: 400; }
+
+  .nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
+  .nav-section { font-size: 10px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.8px; padding: 8px 8px 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 8px; cursor: pointer;
+    color: #475569; font-size: 13px; font-weight: 500;
+    transition: all 0.15s; margin-bottom: 1px;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: #f1f5f9; color: #1a2332; }
+  .nav-item.active { background: linear-gradient(135deg, #dcfce7, #d1fae5); color: #15803d; }
+  .nav-item .ni { font-size: 15px; width: 18px; text-align: center; }
+
+  /* glass badge */
+  .nav-badge {
+    margin-left: auto; background: rgba(22,163,74,0.12); color: #15803d;
+    font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 10px;
+  }
+
+  .user-card {
+    margin: 10px; padding: 12px;
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    border-radius: 12px; border: 1px solid #bbf7d0;
+  }
+  .user-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #16a34a, #059669);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; margin-bottom: 6px;
+  }
+  .user-name { font-size: 12px; font-weight: 600; color: #14532d; }
+  .user-score { font-size: 10px; color: #15803d; }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* TOPBAR */
+  .topbar {
+    background: #fff; border-bottom: 1px solid #e8edf2;
+    padding: 14px 24px; display: flex; align-items: center; gap: 12px;
+  }
+  .topbar-title { font-size: 16px; font-weight: 700; color: #1a2332; flex: 1; }
+  .topbar-date { font-size: 12px; color: #94a3b8; }
+  .health-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 20px;
+    padding: 5px 12px; font-size: 12px; font-weight: 600; color: #15803d;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .health-pill:hover { box-shadow: 0 2px 10px rgba(22,163,74,0.2); transform: translateY(-1px); }
+  .health-dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(0.85)} }
+
+  /* CONTENT AREA */
+  .content-area { flex: 1; display: flex; overflow: hidden; }
+
+  /* DASHBOARD */
+  .dashboard { flex: 1; overflow-y: auto; padding: 20px 24px; }
+  .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .metric-card {
+    background: #fff; border: 1px solid #e8edf2; border-radius: 14px;
+    padding: 16px; cursor: pointer; transition: all 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .metric-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    border-radius: 14px 14px 0 0;
+  }
+  .metric-card.green::before { background: linear-gradient(90deg, #16a34a, #34d399); }
+  .metric-card.blue::before { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+  .metric-card.orange::before { background: linear-gradient(90deg, #f59e0b, #fcd34d); }
+  .metric-card.red::before { background: linear-gradient(90deg, #ef4444, #fca5a5); }
+  .metric-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.08); transform: translateY(-2px); }
+  .metric-label { font-size: 11px; color: #94a3b8; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .metric-value { font-size: 22px; font-weight: 700; color: #1a2332; margin-bottom: 4px; }
+  .metric-sub { font-size: 11px; display: flex; align-items: center; gap: 4px; }
+  .up { color: #16a34a; } .down { color: #ef4444; }
+
+  /* Charts row */
+  .charts-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .chart-card { background: #fff; border: 1px solid #e8edf2; border-radius: 14px; padding: 18px; }
+  .card-title { font-size: 13px; font-weight: 600; color: #1a2332; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+  .card-badge { font-size: 10px; color: #64748b; background: #f1f5f9; padding: 3px 8px; border-radius: 6px; }
+
+  /* Progress bars */
+  .goal-item { margin-bottom: 14px; }
+  .goal-header { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .goal-name { font-size: 12px; font-weight: 500; color: #334155; }
+  .goal-pct { font-size: 12px; color: #64748b; }
+  .progress-track { height: 8px; background: #f1f5f9; border-radius: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 8px; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+
+  /* Alerts */
+  .alerts-row { margin-bottom: 20px; }
+  .alert-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; border-radius: 10px; margin-bottom: 8px;
+    font-size: 12px; font-weight: 500;
+  }
+  .alert-item.warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+  .alert-item.info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+  .alert-item.success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; }
+
+  /* CHAT */
+  .chat-panel {
+    width: 360px; min-width: 360px; background: #fff;
+    border-left: 1px solid #e8edf2;
+    display: flex; flex-direction: column;
+  }
+  .chat-header {
+    padding: 14px 16px; border-bottom: 1px solid #f0f4f8;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .ai-avatar {
+    width: 36px; height: 36px; border-radius: 12px;
+    background: linear-gradient(135deg, #16a34a, #059669);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 16px; box-shadow: 0 2px 8px rgba(22,163,74,0.3);
+  }
+  .ai-name { font-size: 13px; font-weight: 700; color: #1a2332; }
+  .ai-status { font-size: 11px; color: #16a34a; display: flex; align-items: center; gap: 4px; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #16a34a; }
+
+  .quick-prompts { padding: 10px 12px; border-bottom: 1px solid #f0f4f8; display: flex; flex-wrap: wrap; gap: 6px; }
+  .qp-btn {
+    font-size: 10px; padding: 5px 10px; border-radius: 20px;
+    border: 1px solid #d1fae5; background: #f0fdf4; color: #15803d;
+    cursor: pointer; font-weight: 500; transition: all 0.2s; white-space: nowrap;
+  }
+  .qp-btn:hover { background: #dcfce7; box-shadow: 0 2px 6px rgba(22,163,74,0.15); transform: translateY(-1px); }
+
+  .chat-messages { flex: 1; overflow-y: auto; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { display: flex; flex-direction: column; max-width: 90%; }
+  .msg.user { align-self: flex-end; align-items: flex-end; }
+  .msg.ai { align-self: flex-start; align-items: flex-start; }
+  .msg-bubble {
+    padding: 10px 13px; border-radius: 14px; font-size: 12.5px; line-height: 1.5;
+  }
+  .msg.user .msg-bubble { background: linear-gradient(135deg, #16a34a, #059669); color: #fff; border-bottom-right-radius: 4px; }
+  .msg.ai .msg-bubble { background: #f8fafc; border: 1px solid #e8edf2; color: #334155; border-bottom-left-radius: 4px; }
+  .msg-time { font-size: 10px; color: #94a3b8; margin-top: 3px; padding: 0 3px; }
+
+  .typing-indicator { display: flex; gap: 4px; align-items: center; padding: 10px 13px; background: #f8fafc; border: 1px solid #e8edf2; border-radius: 14px; border-bottom-left-radius: 4px; width: fit-content; }
+  .typing-dot { width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; animation: bounce 1.2s infinite; }
+  .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+
+  .chat-input-area { padding: 12px; border-top: 1px solid #f0f4f8; }
+  .chat-input-row { display: flex; align-items: center; gap: 8px; }
+  .chat-input {
+    flex: 1; padding: 9px 13px; border-radius: 20px;
+    border: 1.5px solid #e2e8f0; font-size: 12.5px; color: #334155;
+    background: #f8fafc; outline: none; transition: border 0.2s;
+    font-family: inherit;
+  }
+  .chat-input:focus { border-color: #86efac; background: #fff; }
+  .send-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, #16a34a, #059669);
+    border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 15px; transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(22,163,74,0.3);
+  }
+  .send-btn:hover { transform: scale(1.1); box-shadow: 0 4px 14px rgba(22,163,74,0.4); }
+  .send-btn:active { transform: scale(0.95); }
+
+  /* Loading state */
+  .loading { text-align: center; padding: 40px; color: #94a3b8; font-size: 13px; }
+  .spin { display: inline-block; width: 24px; height: 24px; border: 2px solid #e2e8f0; border-top-color: #16a34a; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 10px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">AI Personal Finance Coach Dashboard with chat interface, metrics, charts, and budget tracking</h2>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="logo-area">
+      <div class="logo-icon">₹</div>
+      <div>
+        <div class="logo-text">FinCoach AI</div>
+        <div class="logo-sub">Smart Money Management</div>
+      </div>
+    </div>
+    <div class="nav">
+      <div class="nav-section">Main</div>
+      <button class="nav-item active" onclick="switchTab('dashboard')">
+        <span class="ni">⬛</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="switchTab('chat')">
+        <span class="ni">💬</span> AI Coach
+        <span class="nav-badge">Live</span>
+      </button>
+      <button class="nav-item" onclick="switchTab('expenses')">
+        <span class="ni">📊</span> Expenses
+      </button>
+      <div class="nav-section" style="margin-top:8px;">Planning</div>
+      <button class="nav-item" onclick="switchTab('budget')">
+        <span class="ni">🎯</span> Budget Planner
+      </button>
+      <button class="nav-item" onclick="switchTab('savings')">
+        <span class="ni">🏦</span> Savings Goals
+      </button>
+      <button class="nav-item" onclick="switchTab('invest')">
+        <span class="ni">📈</span> Investments
+      </button>
+      <div class="nav-section" style="margin-top:8px;">Insights</div>
+      <button class="nav-item" onclick="switchTab('reports')">
+        <span class="ni">📋</span> Reports
+      </button>
+      <button class="nav-item" onclick="switchTab('settings')">
+        <span class="ni">⚙️</span> Settings
+      </button>
+    </div>
+    <div class="user-card">
+      <div class="user-avatar">AK</div>
+      <div class="user-name">Arjun Kumar</div>
+      <div class="user-score">🔒 Financial Health: Good</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard Overview</div>
+      <div class="topbar-date" id="today-date"></div>
+      <div class="health-pill">
+        <span class="health-dot"></span>
+        <span id="health-score-label">Score: —</span>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <!-- DASHBOARD CONTENT -->
+      <div class="dashboard" id="main-content">
+        <div class="loading" id="loading-state">
+          <div class="spin"></div><br>Analyzing your financial data...
+        </div>
+        <div id="dashboard-content" style="display:none;">
+          <div class="metrics-row" id="metrics-row"></div>
+          <div class="charts-row">
+            <div class="chart-card">
+              <div class="card-title">Monthly Cash Flow <span class="card-badge">2023</span></div>
+              <div style="position:relative;height:200px;"><canvas id="cashflowChart" role="img" aria-label="Monthly income vs expenses bar chart for 2023">Monthly income vs expenses data.</canvas></div>
+            </div>
+            <div class="chart-card">
+              <div class="card-title">Spending Categories <span class="card-badge">Top 6</span></div>
+              <div id="pie-legend" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+              <div style="position:relative;height:155px;"><canvas id="pieChart" role="img" aria-label="Pie chart of top spending categories">Spending breakdown by category.</canvas></div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
+            <div class="chart-card">
+              <div class="card-title">Savings Goals Progress</div>
+              <div id="savings-goals"></div>
+            </div>
+            <div class="chart-card">
+              <div class="card-title">Financial Alerts <span class="card-badge" id="alert-count"></span></div>
+              <div id="alerts-list"></div>
+            </div>
+          </div>
+          <div class="chart-card" style="margin-bottom:20px;">
+            <div class="card-title">Income vs Savings Trend <span class="card-badge">Rolling 12mo</span></div>
+            <div style="position:relative;height:160px;"><canvas id="trendChart" role="img" aria-label="Line chart showing income and savings over time">Income and savings trend data.</canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT PANEL -->
+      <div class="chat-panel">
+        <div class="chat-header">
+          <div class="ai-avatar">🤖</div>
+          <div>
+            <div class="ai-name">FinCoach AI</div>
+            <div class="ai-status"><span class="status-dot"></span> Online & Ready</div>
+          </div>
+        </div>
+        <div class="quick-prompts">
+          <button class="qp-btn" onclick="sendQuick('How can I save more money?')">💰 Save More</button>
+          <button class="qp-btn" onclick="sendQuick('Analyze my spending habits')">📊 Spending</button>
+          <button class="qp-btn" onclick="sendQuick('Create a monthly budget plan for me')">🎯 Budget Plan</button>
+          <button class="qp-btn" onclick="sendQuick('Give me investment tips')">📈 Invest</button>
+          <button class="qp-btn" onclick="sendQuick('How is my financial health?')">❤️ Health Check</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg ai">
+            <div class="msg-bubble">👋 Hi! I'm your AI Finance Coach. I've analyzed your financial data from the dataset. Ask me anything about your spending, budget, savings, or investments!</div>
+            <div class="msg-time">Just now</div>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <div class="chat-input-row">
+            <input class="chat-input" id="chat-input" placeholder="Ask me about your finances..." onkeydown="if(event.key==='Enter')sendMessage()" />
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const CSV_DATA = `date,monthly_income,monthly_expense_total,savings_rate,budget_goal,financial_scenario,credit_score,debt_to_income_ratio,investment_amount,subscription_services,emergency_fund,discretionary_spending,essential_spending,income_type,rent_or_mortgage,category,cash_flow_status,financial_advice_score,financial_stress_level,actual_savings,savings_goal_met
+1/1/2019,3119.58,3212.07,0.38,3676.11,inflation,721,0.56,689.22,3,510.58,857.55,1910.85,Freelance,1501.65,Investments,Positive,8.3,Low,0,0
+1/31/2019,3262.44,3732.81,0.1,2607.17,inflation,670,0.42,360.34,4,1154.41,534.51,3165.2,Salary,1603.17,Investments,Positive,22.6,Low,0,0
+3/2/2019,2931.2,3335.58,0.15,3004.14,inflation,691,0.24,0,5,1433.02,353.67,1504.56,Freelance,1097.82,Healthcare,Positive,58.8,Low,0,0
+4/1/2019,3506.79,2327.59,0.17,3346.97,normal,717,0.16,182.06,5,227.37,594.08,1450.72,Freelance,1155.64,Groceries,Positive,74.5,Low,1179.2,0
+5/1/2019,4606.87,2182.58,0.34,2670.09,inflation,795,0.25,342.78,9,589.81,556.86,1000,Salary,1170.86,Utilities,Negative,38.7,High,2424.29,0
+5/31/2019,4028.39,3876.57,0.26,2079.72,recession,643,0.43,451.11,8,1131.03,431.04,2330.01,Salary,548.67,Healthcare,Positive,53.7,Medium,151.82,0
+6/30/2019,4145.45,3035.61,0.15,2215.8,normal,683,0.3,730.42,8,995.12,443.5,2860.3,Freelance,637.04,Transportation,Positive,74.7,High,1109.84,0
+7/30/2019,3202.37,2689.51,0.25,3650.48,normal,655,0.24,224.15,4,732.71,602.88,3526.55,Salary,1453.18,Entertainment,Neutral,83.1,Medium,512.86,0
+8/29/2019,4765.11,2628.56,0.06,2813.81,normal,715,0.52,0,7,1623.05,733.67,2503.65,Salary,1675.75,Education,Negative,71.6,Low,2136.55,0
+9/28/2019,3581.79,3370.8,0.13,2195.92,normal,749,0.52,261.39,9,1057.1,464.34,1691.26,Salary,682.16,Entertainment,Positive,77.9,High,210.99,0
+10/28/2019,3832.71,3230.77,0.23,3178.17,normal,611,0.19,452.59,9,1095.63,585.69,3029.36,Mixed,1254.48,Investments,Positive,62.5,Medium,601.94,0
+11/27/2019,2136.79,3444.29,0.34,2685.16,normal,669,0.39,528.05,5,1967.83,283.44,2492.21,Freelance,773.98,Entertainment,Negative,36.1,High,0,0
+12/27/2019,5462.92,3049.29,0.29,2973.21,recession,670,0.23,275.58,2,1431.37,582.65,1483.81,Salary,1502.86,Groceries,Positive,39,Low,2413.63,0
+1/26/2020,2110.66,2707.86,0.24,1420.73,recession,647,0.32,563.48,6,1153.64,309.46,3236.23,Salary,790.3,Insurance,Positive,17.2,Medium,0,0
+2/25/2020,3507.29,2661.4,0.26,3493.12,normal,739,0.4,220.05,7,1405.48,248.39,2825.21,Salary,1009.85,Investments,Neutral,11.2,Medium,845.89,0
+3/26/2020,2098.58,4614.09,0.16,2896.61,normal,620,0.29,284.89,1,1381.6,494.7,1332.65,Salary,868.9,Dining Out,Positive,94.2,Low,0,0
+4/25/2020,3677.65,3489.82,0.3,2068.33,normal,631,0.13,347.32,7,1729.56,362.3,2576.38,Mixed,1284.68,Groceries,Negative,50,Low,187.83,0
+5/25/2020,1884.19,2764.11,0.29,3904.13,normal,676,0.41,394.33,6,1692.29,633.22,2517.59,Mixed,1187.56,Dining Out,Positive,68.6,Low,0,0
+6/24/2020,3697.31,3523.56,0.17,3122.47,normal,743,0.52,247.39,6,493.09,516.89,2177,Salary,919,Dining Out,Negative,90.6,Medium,173.75,0
+7/24/2020,4726.33,3948.38,0.14,2539.69,normal,691,0.48,409.83,7,1320.35,478.5,1850.42,Salary,929.73,Transportation,Negative,73.7,Low,777.95,0
+8/23/2020,2911.22,1886.67,0.17,2330.65,normal,631,0.52,112.31,7,1431.26,755.99,1737.44,Salary,1501.13,Investments,Neutral,43.5,High,1024.55,0
+9/22/2020,3972.53,2793.73,0.22,2700.51,normal,759,0.44,955.5,7,1359.6,563.8,2305.04,Mixed,1187.25,Insurance,Neutral,79.7,Low,1178.8,0
+10/22/2020,5136.85,2474.84,0.28,2837.11,inflation,694,0.25,529.61,7,1045.61,435.07,2900.43,Salary,943.32,Healthcare,Neutral,81.4,Low,2662.01,0
+11/21/2020,4124.22,2712.7,0.26,3029.37,normal,706,0.21,258.74,5,615.45,643.02,1682.26,Salary,839.09,Utilities,Neutral,78.3,Low,1411.52,0
+12/21/2020,4622.48,2219.51,0.18,2541.05,normal,661,0.46,591.38,3,2306.84,260.55,1651.01,Salary,903.63,Groceries,Negative,64.1,Low,2402.97,0
+1/20/2021,4859.63,2830.71,0.4,2665.05,normal,609,0.32,459.74,2,768.35,186.89,1921.24,Salary,1611.29,Healthcare,Positive,39.8,Low,2028.92,0
+2/19/2021,5414.37,3328.5,0.1,2707.47,inflation,665,0.56,512.29,5,1233.88,468.01,2460.65,Salary,964.77,Transportation,Positive,47.7,Medium,2085.87,0
+3/21/2021,6042.51,2246.36,0.05,2185.71,inflation,620,0.5,579.51,5,1513.09,383.93,1975.73,Salary,423.02,Dining Out,Positive,27.9,Medium,3796.15,1
+4/20/2021,4422.94,2989.14,0.32,2506.2,normal,662,0.38,326.25,9,322.35,809.16,1000,Salary,1618.9,Groceries,Negative,27.3,High,1433.8,0
+5/20/2021,4012.76,2193.69,0.3,3328.25,normal,617,0.53,0,6,1168.02,183.69,1375.03,Freelance,489.72,Entertainment,Negative,65.4,Medium,1819.07,0
+6/19/2021,3163.61,4000.56,0.22,2749.02,recession,619,0.29,686.52,6,1411.56,220.76,2389.84,Salary,1197.82,Entertainment,Negative,89.5,Low,0,0
+7/19/2021,2980.36,2083.75,0.15,3026.26,recession,690,0.23,213.49,6,453.89,96.31,2709.84,Salary,1127.79,Rent,Positive,84,Medium,896.61,0
+8/18/2021,3515.99,3276.12,0.06,3289.32,inflation,633,0.12,353.98,8,347.98,482.87,2536.01,Salary,1042.06,Groceries,Positive,98.8,Low,239.87,0
+9/17/2021,3855.03,2510.28,0.4,3054.35,normal,736,0.52,223.91,9,497.88,352.05,2030.87,Freelance,994.3,Insurance,Positive,80.7,Low,1344.75,0
+10/17/2021,3725.58,3430.91,0.08,2739.51,normal,771,0.43,736.18,9,890.21,0,1675.65,Salary,834.94,Healthcare,Positive,88.5,Medium,294.67,0
+11/16/2021,5423.61,3424.74,0.39,2646.35,recession,718,0.2,610.25,4,735.81,546.81,2287.09,Salary,1768.19,Groceries,Positive,62.6,Medium,1998.87,0
+12/16/2021,5273.97,2583.11,0.16,3373.36,recession,602,0.44,621.56,7,898.01,547.92,2573.98,Salary,1370,Transportation,Positive,72.8,Medium,2690.86,0
+1/15/2022,4276.99,2785.21,0.31,3381.24,inflation,731,0.22,282.26,7,2344.53,482.68,2102.28,Freelance,866.95,Education,Positive,46.9,High,1491.78,0
+2/14/2022,4781.39,3279.82,0.29,2503.33,recession,691,0.36,0,7,0,119.8,2368.1,Salary,1530.57,Utilities,Positive,22.2,High,1501.57,0
+3/16/2022,4457.69,3522.27,0.3,2887.95,normal,632,0.13,0,3,1154.66,469.88,2333.02,Salary,1607.09,Entertainment,Neutral,51.5,Medium,935.42,0
+4/15/2022,3782.73,2241.48,0.16,3606,normal,689,0.5,278.85,9,790.98,260.49,2092.8,Salary,1181.67,Rent,Negative,4.2,Low,1541.25,0
+5/15/2022,3933.49,4154.43,0.37,3058.63,normal,635,0.13,552.72,3,210.08,598.5,3256.12,Salary,1213.39,Transportation,Negative,98,Low,0,0
+6/14/2022,4047.29,2359.97,0.07,3092.41,normal,599,0.4,342.41,3,857.38,662.09,1979.19,Salary,969.63,Rent,Neutral,77.9,Low,1687.32,0
+7/14/2022,4076.19,3117.55,0.32,2422.02,normal,728,0.59,160.08,5,471.82,482.28,2970.22,Salary,519.17,Education,Negative,4.2,High,958.64,0
+8/13/2022,4155.26,3157.23,0.17,2270.44,normal,720,0.27,245.03,2,1347.98,697.79,2778.93,Salary,1396.85,Insurance,Positive,11.9,Low,998.03,0
+9/12/2022,1900.97,3577.86,0.4,3450.97,recession,744,0.31,237.28,9,1398.07,719.91,2969.82,Salary,1418.73,Education,Positive,5.2,Low,0,0
+10/12/2022,2402.19,2901.92,0.06,2919.87,normal,705,0.18,461.51,6,1569.13,702.66,2610.4,Salary,1762.45,Insurance,Positive,39.9,Low,0,0
+11/11/2022,3764.31,2918.07,0.22,2831.01,normal,662,0.44,0,4,789.59,619.13,2275.19,Salary,1127.83,Groceries,Positive,66,Low,846.24,0
+12/11/2022,3549.62,2797.15,0.07,2304.84,normal,690,0.16,313.85,7,713.24,722.47,2522.92,Salary,906.81,Insurance,Positive,71.6,High,752.47,0
+1/10/2023,4501.42,2668.71,0.29,2276.92,recession,716,0.25,221.72,6,1765.13,525.57,2174.65,Mixed,934.37,Utilities,Negative,11.9,Medium,1832.71,0
+2/9/2023,5713.73,2937.3,0.1,2445.77,inflation,571,0.43,537.91,7,899.39,178.65,1000,Salary,2037.21,Investments,Positive,89,Medium,2776.43,1
+3/11/2023,3595.8,4349.94,0.15,2894.59,inflation,649,0.47,487.09,7,1012.64,483.73,1739.46,Salary,1642.4,Utilities,Positive,28.9,Low,0,0
+4/10/2023,4235.87,1885.1,0.26,3360.81,normal,652,0.5,503.43,9,1438.58,795.01,2898.36,Salary,1095.78,Groceries,Neutral,53.5,Low,2350.77,0
+5/10/2023,4199.27,1629,0.32,2548.16,inflation,765,0.34,0,6,1189.41,909.8,1946.65,Salary,1004.45,Education,Negative,51.2,Low,2570.27,1
+6/9/2023,4158.12,4342.91,0.13,2856.85,normal,722,0.55,383.22,3,1623.24,576.14,1125.19,Salary,839.25,Healthcare,Positive,9.6,Low,0,0
+7/9/2023,3254.55,3992.02,0.17,2675.77,normal,704,0.3,597.74,9,466.11,408.23,2088.32,Mixed,2079.99,Healthcare,Positive,43.2,Low,0,0
+8/8/2023,2752.78,5685.18,0.26,2682.99,recession,697,0.12,587.44,7,807.86,167.78,2445.34,Salary,832.95,Entertainment,Neutral,46,Low,0,0
+9/7/2023,3691.1,3228.05,0.12,3893.53,normal,626,0.12,286.47,6,780.17,275.53,3231.56,Salary,790.68,Utilities,Neutral,40.7,Medium,463.05,0
+10/7/2023,3133.24,4335.72,0.08,2854.72,inflation,628,0.42,966.6,2,712.12,373.85,2305.14,Salary,903.82,Utilities,Positive,57.1,Low,0,0
+11/6/2023,4090.06,3546.83,0.23,2365.61,normal,655,0.46,0,5,902.69,695.36,3142.37,Salary,316.24,Entertainment,Positive,54.8,Low,543.23,0`;
+
+function parseCSV(csv) {
+  const lines = csv.trim().split('\n');
+  const headers = lines[0].split(',');
+  return lines.slice(1).map(line => {
+    const vals = line.split(',');
+    const obj = {};
+    headers.forEach((h, i) => {
+      const v = vals[i];
+      obj[h] = isNaN(v) ? v : parseFloat(v);
+    });
+    return obj;
+  });
+}
+
+const data = parseCSV(CSV_DATA);
+
+const avgIncome = data.reduce((s,r) => s + r.monthly_income, 0) / data.length;
+const avgExpense = data.reduce((s,r) => s + r.monthly_expense_total, 0) / data.length;
+const avgSavingsRate = data.reduce((s,r) => s + r.savings_rate, 0) / data.length;
+const avgCreditScore = Math.round(data.reduce((s,r) => s + r.credit_score, 0) / data.length);
+const avgAdviceScore = data.reduce((s,r) => s + r.financial_advice_score, 0) / data.length;
+const totalActualSavings = data.reduce((s,r) => s + r.actual_savings, 0);
+const avgDebtRatio = data.reduce((s,r) => s + r.debt_to_income_ratio, 0) / data.length;
+const avgInvestment = data.reduce((s,r) => s + r.investment_amount, 0) / data.length;
+const avgEmergency = data.reduce((s,r) => s + r.emergency_fund, 0) / data.length;
+const avgDisc = data.reduce((s,r) => s + r.discretionary_spending, 0) / data.length;
+const positiveCount = data.filter(r => r.cash_flow_status === 'Positive').length;
+const positiveRate = Math.round(positiveCount / data.length * 100);
+const goalMetCount = data.filter(r => r.savings_goal_met === 1).length;
+const highStress = data.filter(r => r.financial_stress_level === 'High').length;
+
+const catCounts = {};
+data.forEach(r => { catCounts[r.category] = (catCounts[r.category] || 0) + 1; });
+const topCats = Object.entries(catCounts).sort((a,b) => b[1]-a[1]).slice(0,6);
+
+const monthly = {};
+data.forEach(r => {
+  const [m, ,y] = r.date.split('/');
+  const key = y + '-' + m.padStart(2,'0');
+  if(!monthly[key]) monthly[key] = { income:[], expense:[], savings:[] };
+  monthly[key].income.push(r.monthly_income);
+  monthly[key].expense.push(r.monthly_expense_total);
+  monthly[key].savings.push(r.actual_savings);
+});
+const sortedMonths = Object.keys(monthly).sort().slice(-12);
+const monthLabels = sortedMonths.map(k => {
+  const [y,m] = k.split('-');
+  return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(m)-1] + " '" + y.slice(2);
+});
+const avgMonthlyIncome = sortedMonths.map(k => Math.round(monthly[k].income.reduce((a,b)=>a+b,0)/monthly[k].income.length));
+const avgMonthlyExpense = sortedMonths.map(k => Math.round(monthly[k].expense.reduce((a,b)=>a+b,0)/monthly[k].expense.length));
+const avgMonthlySavings = sortedMonths.map(k => Math.round(monthly[k].savings.reduce((a,b)=>a+b,0)/monthly[k].savings.length));
+
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN', {weekday:'short',day:'numeric',month:'long',year:'numeric'});
+document.getElementById('health-score-label').textContent = 'Score: ' + Math.round(avgAdviceScore);
+
+function fmt(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+setTimeout(() => {
+  document.getElementById('loading-state').style.display = 'none';
+  document.getElementById('dashboard-content').style.display = 'block';
+
+  const metrics = [
+    { label:'Avg Monthly Income', value: fmt(avgIncome), sub: `Positive flow: ${positiveRate}%`, cls:'green', trend:'up' },
+    { label:'Avg Monthly Expense', value: fmt(avgExpense), sub: `Discretionary: ${fmt(avgDisc)}`, cls:'blue', trend:'down' },
+    { label:'Avg Savings Rate', value: (avgSavingsRate*100).toFixed(1)+'%', sub: `Goals met: ${goalMetCount} times`, cls:'orange', trend:'up' },
+    { label:'Credit Score', value: avgCreditScore, sub: `Debt ratio: ${(avgDebtRatio*100).toFixed(0)}%`, cls:'red', trend:'up' },
+  ];
+  const mr = document.getElementById('metrics-row');
+  metrics.forEach(m => {
+    mr.innerHTML += `<div class="metric-card ${m.cls}">
+      <div class="metric-label">${m.label}</div>
+      <div class="metric-value">${m.value}</div>
+      <div class="metric-sub ${m.trend === 'up' ? 'up' : 'down'}">${m.trend === 'up' ? '▲' : '▼'} ${m.sub}</div>
+    </div>`;
+  });
+
+  new Chart(document.getElementById('cashflowChart'), {
+    type:'bar',
+    data:{ labels: monthLabels, datasets:[
+      { label:'Income', data: avgMonthlyIncome, backgroundColor:'rgba(22,163,74,0.7)', borderRadius:4 },
+      { label:'Expense', data: avgMonthlyExpense, backgroundColor:'rgba(59,130,246,0.6)', borderRadius:4 }
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ x:{ ticks:{font:{size:9}, maxRotation:45, autoSkip:false} }, y:{ ticks:{callback:v=>'₹'+v.toLocaleString('en-IN'), font:{size:9}} } } }
+  });
+
+  const pieColors = ['#16a34a','#2563eb','#f59e0b','#ef4444','#8b5cf6','#ec4899'];
+  const legend = document.getElementById('pie-legend');
+  topCats.forEach(([cat,cnt],i) => {
+    legend.innerHTML += `<span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#64748b"><span style="width:8px;height:8px;border-radius:2px;background:${pieColors[i]};flex-shrink:0"></span>${cat} (${cnt})</span>`;
+  });
+  new Chart(document.getElementById('pieChart'), {
+    type:'doughnut',
+    data:{ labels: topCats.map(c=>c[0]), datasets:[{ data: topCats.map(c=>c[1]), backgroundColor: pieColors, borderWidth:2, borderColor:'#fff' }] },
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} } }
+  });
+
+  const goals = [
+    { name:'Emergency Fund', pct: Math.min(100,Math.round(avgEmergency/5000*100)), color:'#16a34a' },
+    { name:'Investment Growth', pct: Math.min(100,Math.round(avgInvestment/1000*100)), color:'#2563eb' },
+    { name:'Savings Goal Met', pct: Math.round(goalMetCount/data.length*100), color:'#f59e0b' },
+    { name:'Positive Cash Flow', pct: positiveRate, color:'#8b5cf6' },
+  ];
+  const sg = document.getElementById('savings-goals');
+  goals.forEach(g => {
+    sg.innerHTML += `<div class="goal-item">
+      <div class="goal-header"><span class="goal-name">${g.name}</span><span class="goal-pct">${g.pct}%</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${g.pct}%;background:${g.color}"></div></div>
+    </div>`;
+  });
+
+  const alerts = [];
+  if(avgDebtRatio > 0.4) alerts.push({type:'warn', msg:'⚠️ Debt-to-income ratio is above 40% — consider debt reduction strategies.'});
+  if(avgSavingsRate < 0.2) alerts.push({type:'warn', msg:'⚠️ Average savings rate below 20% — aim to save more each month.'});
+  if(highStress > data.length * 0.3) alerts.push({type:'warn', msg:'⚠️ High financial stress detected in ' + Math.round(highStress/data.length*100) + '% of records.'});
+  if(positiveRate > 60) alerts.push({type:'success', msg:'✅ Positive cash flow maintained in ' + positiveRate + '% of periods!'});
+  alerts.push({type:'info', msg:'ℹ️ Credit score avg ' + avgCreditScore + ' — keep it above 750 for best loan rates.'});
+  document.getElementById('alert-count').textContent = alerts.length + ' active';
+  const al = document.getElementById('alerts-list');
+  alerts.forEach(a => { al.innerHTML += `<div class="alert-item ${a.type}">${a.msg}</div>`; });
+
+  new Chart(document.getElementById('trendChart'), {
+    type:'line',
+    data:{ labels: monthLabels, datasets:[
+      { label:'Income', data: avgMonthlyIncome, borderColor:'#16a34a', backgroundColor:'rgba(22,163,74,0.08)', fill:true, tension:0.4, pointRadius:3 },
+      { label:'Savings', data: avgMonthlySavings, borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.05)', fill:true, tension:0.4, pointRadius:3, borderDash:[4,4] }
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ x:{ ticks:{font:{size:9}, maxRotation:45, autoSkip:false} }, y:{ ticks:{callback:v=>'₹'+v.toLocaleString('en-IN'), font:{size:9}} } } }
+  });
+}, 1200);
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event.target.closest('.nav-item').classList.add('active');
+  const titles = { dashboard:'Dashboard Overview', chat:'AI Coach', expenses:'Expense Tracker', budget:'Budget Planner', savings:'Savings Goals', invest:'Investments', reports:'Reports & Analytics', settings:'Settings' };
+  document.getElementById('page-title').textContent = titles[tab] || tab;
+}
+
+const msgs = document.getElementById('chat-messages');
+function addMsg(text, role) {
+  const m = document.createElement('div');
+  m.className = 'msg ' + role;
+  const now = new Date();
+  m.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}</div>`;
+  msgs.appendChild(m);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const t = document.createElement('div');
+  t.className = 'msg ai'; t.id = 'typing';
+  t.innerHTML = `<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  msgs.appendChild(t);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if(t) t.remove();
+}
+
+function buildDataContext() {
+  return `You are FinCoach AI, a professional personal finance advisor chatbot.
+You have access to this user's real financial dataset summary:
+- Average Monthly Income: ₹${Math.round(avgIncome).toLocaleString('en-IN')}
+- Average Monthly Expenses: ₹${Math.round(avgExpense).toLocaleString('en-IN')}
+- Average Savings Rate: ${(avgSavingsRate*100).toFixed(1)}%
+- Average Credit Score: ${avgCreditScore}
+- Average Debt-to-Income Ratio: ${(avgDebtRatio*100).toFixed(0)}%
+- Average Investment Amount: ₹${Math.round(avgInvestment).toLocaleString('en-IN')}
+- Average Emergency Fund: ₹${Math.round(avgEmergency).toLocaleString('en-IN')}
+- Average Discretionary Spending: ₹${Math.round(avgDisc).toLocaleString('en-IN')}
+- Positive Cash Flow Rate: ${positiveRate}%
+- Financial Advice Score: ${avgAdviceScore.toFixed(1)}/100
+- High Financial Stress periods: ${Math.round(highStress/data.length*100)}%
+- Total records analyzed: ${data.length}
+- Top spending categories: ${topCats.map(c=>c[0]).join(', ')}
+- Savings goal met: ${goalMetCount} times out of ${data.length}
+- Common economic scenarios in data: inflation, recession, normal
+- Income types: Salary, Freelance, Mixed
+
+Respond as a warm, knowledgeable financial advisor. Give specific, actionable advice based on this data. Use Indian Rupee (₹) for currency. Keep responses concise (3-5 sentences max) but insightful. Use bullet points for tips.`;
+}
+
+let conversationHistory = [];
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  addMsg(text, 'user');
+  conversationHistory.push({ role:'user', content: text });
+  showTyping();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system: buildDataContext(),
+        messages: conversationHistory
+      })
+    });
+    const d = await res.json();
+    removeTyping();
+    const reply = d.content && d.content[0] ? d.content[0].text : "I'm unable to respond right now. Please try again.";
+    const formatted = reply.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\*(.*?)\*/g,'<em>$1</em>');
+    addMsg(formatted, 'ai');
+    conversationHistory.push({ role:'assistant', content: reply });
+  } catch(e) {
+    removeTyping();
+    addMsg("I'm having trouble connecting. Please check your connection and try again.", 'ai');
+  }
+}
+
+function sendQuick(msg) {
+  document.getElementById('chat-input').value = msg;
+  sendMessage();
+}
+</script>
